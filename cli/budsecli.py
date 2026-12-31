@@ -29,6 +29,9 @@ import datetime
 import os
 import random
 
+# Anything this large is a typo, and it would overflow SQLite INTEGER as cents
+MAX_AMOUNT = 1000000000
+
 class BudseCLI(object):
     """Command Line Interface for Budse."""
     output_date = '%m/%d/%Y'
@@ -200,6 +203,10 @@ class BudseCLI(object):
                 amount = self._handle_input(prompt, type)
             except budse.ConversionException:
                 print 'Invalid value - %s' % random.choice(budse.fun)
+                continue
+            if amount is not None and abs(amount) >= MAX_AMOUNT:
+                print('Amount too large - %s' % random.choice(budse.fun))
+                amount = None
         # Only keep 2 decimal places of precision for these floats
         if type==float:
             return round(amount, 2)
